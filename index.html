@@ -359,6 +359,7 @@ footer{padding-bottom:88px}
     <p class="lede">Every parent means to write it all down. Almost nobody does. Tiny Chapters is a <b>fully automatic</b> app that does it for you — you talk for ten seconds, and the moment becomes a chapter in a real printed book. No writing, no uploading, no catching up. Ever.</p>
     <a class="btn" id="start" href="#csSignup">Start the book — free</a>
     <div class="cta-note">Free to join — free for one child. Ten seconds a moment. Zero guilt.</div>
+    <p style="margin-top:12px"><a href="#tc-circle" style="display:inline-flex;align-items:center;min-height:44px;font-weight:900;color:var(--teal-dark);background:var(--teal-soft);padding:8px 20px;border-radius:999px;text-decoration:none">Today&rsquo;s Circle Day &mdash; see today&rsquo;s strip &darr;</a></p>
     <div class="hero-photo">
       <img src="images/book-year-one-shelf.webp" alt="The Tiny Chapters printed hardcover — a coral 'Year One' memory book with a colorful striped spine, standing on a nursery shelf">
       <span class="badge b1">A real printed book</span>
@@ -389,6 +390,146 @@ footer{padding-bottom:88px}
       <div class="ch-foot"><span>Saved on this device only</span><span>One prompt, every week</span></div>
     </div>
   </section>
+
+  <style id="tc-circle-style">
+  /* ==== circle-day-2026: spacing scale 4/8/12/16/24/32 ==== */
+  #tc-circle .cd-card{max-width:640px;margin:0 auto;background:var(--paper);border:1.5px solid var(--line);border-radius:26px;box-shadow:var(--shadow-lg);padding:24px;position:relative;overflow:hidden;text-align:left}
+  #tc-circle .cd-kicker{font-size:.78rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-dark);margin-bottom:8px}
+  #tc-circle .cd-grace{color:var(--ink-soft);font-size:.97rem;margin:8px 0 16px}
+  .cd-angles{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+  .cd-angle{font:inherit;font-weight:800;cursor:pointer;min-height:48px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:var(--cream);color:var(--ink)}
+  .cd-angle[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+  #tcCirclePrompt{font-size:1.08rem;font-style:italic;border-left:4px solid var(--teal-soft);padding-left:16px;margin:0 0 16px;color:var(--ink)}
+  .cd-field{display:block;font-weight:800;margin-bottom:12px}
+  .cd-field input[type="text"]{display:block;width:100%;font:inherit;font-weight:400;padding:12px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);min-height:48px;margin-top:8px}
+  .cd-photo{display:inline-flex;align-items:center;min-height:48px;font-weight:800;cursor:pointer;border:1.5px dashed var(--mustard);border-radius:999px;padding:8px 20px;color:var(--mustard-dark);background:var(--mustard-soft)}
+  #tcCircleMsg{margin-top:12px;color:var(--ink-soft);font-size:.95rem}
+  .cd-strip{display:flex;gap:12px;overflow-x:auto;padding:16px 4px 8px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+  .cd-item{flex:0 0 196px;scroll-snap-align:start;background:var(--cream);border:1px solid var(--line);border-radius:16px;padding:12px}
+  .cd-item img{width:100%;height:128px;object-fit:cover;border-radius:12px;display:block;margin-bottom:8px}
+  .cd-item .cd-by{font-weight:900;font-size:.9rem;color:var(--teal-dark)}
+  .cd-item .cd-angle-tag{display:inline-block;font-size:.72rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;background:var(--mustard-soft);color:var(--mustard-dark);border-radius:999px;padding:2px 8px;margin:4px 0}
+  .cd-item .cd-text{font-size:.95rem;color:var(--ink);line-height:1.45}
+  .cd-empty{flex:1;text-align:center;color:var(--ink-soft);font-size:.97rem;padding:24px 12px;border:1.5px dashed var(--line);border-radius:16px}
+  </style>
+  <section id="tc-circle">
+    <h2>Circle Day &mdash; today, together</h2>
+    <p class="sub">Each person in your family circle can add one small capture to today &mdash; a photo, a line, or both. Whenever your family adds, the day stitches itself into one strip below. Nothing to edit, nothing to keep up with.</p>
+    <div class="cd-card">
+      <div class="cd-kicker">Today &middot; Circle Day</div>
+      <p style="font-weight:800;margin-bottom:8px">Pick today&rsquo;s angle &mdash; one of three, your choice</p>
+      <div class="cd-angles" role="group" aria-label="Choose today's capture angle">
+        <button type="button" class="cd-angle" data-angle="face" aria-pressed="false">A face</button>
+        <button type="button" class="cd-angle" data-angle="place" aria-pressed="false">A place</button>
+        <button type="button" class="cd-angle" data-angle="small" aria-pressed="false">A small thing</button>
+      </div>
+      <p id="tcCirclePrompt" aria-live="polite"></p>
+      <label class="cd-field">Who&rsquo;s adding?
+        <input id="tcCircleBy" type="text" placeholder="Mum, Dad, Grandma, Mia&hellip;" autocomplete="off">
+      </label>
+      <label class="cd-field">One line about today
+        <input id="tcCircleText" type="text" placeholder="One line is plenty&hellip;" autocomplete="off">
+      </label>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+        <label class="cd-photo" for="tcCirclePhoto">Add a photo</label>
+        <input id="tcCirclePhoto" type="file" accept="image/*" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)" aria-label="Add a photo to today's Circle Day">
+        <span id="tcCirclePhotoName" style="color:var(--ink-soft);font-size:.92rem"></span>
+      </div>
+      <button type="button" class="btn" id="tcCircleAdd" style="margin-top:16px;padding:14px 30px;font-size:1.05rem;min-height:56px">Add to today&rsquo;s Circle Day</button>
+      <div id="tcCircleMsg" aria-live="polite"></div>
+      <h3 style="margin:24px 0 4px;font-size:1.15rem">Today&rsquo;s Day Strip</h3>
+      <p class="cd-grace" style="margin:0">Stitched on its own from today&rsquo;s captures, in the order they arrived.</p>
+      <div class="cd-strip" id="tcCircleStrip" aria-live="polite"></div>
+      <div class="ch-foot" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1.5px dashed var(--line);padding-top:14px;margin-top:16px;font-size:.9rem;color:var(--ink-soft);font-weight:700"><span>Saved on this device only</span><span>One capture each, per day</span></div>
+    </div>
+  </section>
+  <script id="tc-circle-script">
+  /* Circle Day (Idea 3 + I4 setlog pattern) + Draft-Your-Path angles (I2).
+     New state ONLY under tinychapters.circle.v1:
+       { "YYYY-MM-DD": { angle:"face|place|small", captures:[{by,text,photo,ts}] } }
+     Existing keys (entries/photos/onthisday/...) are never read or written here,
+     because those captures carry no dates and cannot honestly be called "today's".
+     Each named person adds ONE capture per day; adding again under the same name
+     gently updates that person's capture for today. No streaks, no scores. */
+  (function(){
+    "use strict";
+    var KEY="tinychapters.circle.v1";
+    var ANGLES={
+      face:"A face \u2014 who made today? Catch their expression in a photo, or a line about the look they gave you.",
+      place:"A place \u2014 where did today happen? A kitchen chair, a park bench, the car seat on the way home.",
+      small:"A small thing \u2014 one tiny detail you would otherwise forget by Friday. A sock, a sound, a crumb trail."
+    };
+    function todayKey(){ var d=new Date(); function p(n){ return (n<10?"0":"")+n; } return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); }
+    function loadAll(){ try{ var o=JSON.parse(localStorage.getItem(KEY)||"{}"); return (o&&typeof o==="object"&&!Array.isArray(o))?o:{}; }catch(e){ return {}; } }
+    function saveAll(o){ try{ localStorage.setItem(KEY,JSON.stringify(o)); return true; }catch(e){ return false; } }
+    var day=loadAll()[todayKey()]||{angle:null,captures:[]};
+    if(!Array.isArray(day.captures)) day.captures=[];
+    var pendingPhoto=null;
+    var strip=document.getElementById("tcCircleStrip"), promptEl=document.getElementById("tcCirclePrompt"),
+        msg=document.getElementById("tcCircleMsg"), byEl=document.getElementById("tcCircleBy"),
+        textEl=document.getElementById("tcCircleText"), photoEl=document.getElementById("tcCirclePhoto"),
+        photoName=document.getElementById("tcCirclePhotoName");
+    if(!strip||!promptEl) return;
+    function persist(){ var all=loadAll(); all[todayKey()]={angle:day.angle,captures:day.captures}; return saveAll(all); }
+    function renderAngles(){
+      Array.prototype.forEach.call(document.querySelectorAll(".cd-angle"),function(b){
+        b.setAttribute("aria-pressed", b.getAttribute("data-angle")===day.angle ? "true":"false");
+      });
+      promptEl.textContent = day.angle ? ("\u201C"+ANGLES[day.angle]+"\u201D") : "Choose an angle above and it frames today's prompt \u2014 it stays picked for the rest of today.";
+    }
+    function renderStrip(){
+      strip.innerHTML="";
+      if(!day.captures.length){
+        var e=document.createElement("div"); e.className="cd-empty";
+        e.textContent="Nothing added yet today \u2014 whenever your family adds, the day stitches itself here.";
+        strip.appendChild(e); return;
+      }
+      day.captures.slice().sort(function(a,b){ return (a.ts||0)-(b.ts||0); }).forEach(function(c){
+        var item=document.createElement("div"); item.className="cd-item";
+        if(c.photo){ var img=document.createElement("img"); img.src=c.photo; img.alt="Photo added by "+(c.by||"family"); item.appendChild(img); }
+        var by=document.createElement("div"); by.className="cd-by"; by.textContent=c.by||"Family"; item.appendChild(by);
+        if(c.angle){ var tag=document.createElement("span"); tag.className="cd-angle-tag"; tag.textContent=({face:"A face",place:"A place",small:"A small thing"})[c.angle]||c.angle; item.appendChild(tag); }
+        if(c.text){ var tx=document.createElement("div"); tx.className="cd-text"; tx.textContent="\u201C"+c.text+"\u201D"; item.appendChild(tx); }
+        strip.appendChild(item);
+      });
+    }
+    Array.prototype.forEach.call(document.querySelectorAll(".cd-angle"),function(b){
+      b.addEventListener("click",function(){ day.angle=b.getAttribute("data-angle"); persist(); renderAngles(); });
+    });
+    function shrink(dataUrl,cb){
+      var done=false; function fin(v){ if(!done){ done=true; cb(v); } }
+      try{ var img=new Image();
+        img.onload=function(){ try{ var w=img.width||0,h=img.height||0; if(!w||!h||(w<=640&&h<=640)) return fin(dataUrl);
+          var sc=640/Math.max(w,h), c=document.createElement("canvas"); c.width=Math.round(w*sc); c.height=Math.round(h*sc);
+          var x=c.getContext("2d"); if(!x) return fin(dataUrl); x.drawImage(img,0,0,c.width,c.height); fin(c.toDataURL("image/jpeg",0.82)); }catch(e){ fin(dataUrl); } };
+        img.onerror=function(){ fin(dataUrl); }; img.src=dataUrl; setTimeout(function(){ fin(dataUrl); },1200);
+      }catch(e){ fin(dataUrl); }
+    }
+    photoEl.addEventListener("change",function(){
+      var f=photoEl.files&&photoEl.files[0]; if(!f) return;
+      photoName.textContent=f.name||"Photo chosen";
+      var rd; try{ rd=new FileReader(); }catch(e){ return; }
+      rd.onload=function(){ var raw=String(rd.result||""); if(raw) shrink(raw,function(out){ pendingPhoto=out||raw; }); };
+      try{ rd.readAsDataURL(f); }catch(e){}
+    });
+    document.getElementById("tcCircleAdd").addEventListener("click",function(){
+      var by=byEl.value.trim(), text=textEl.value.trim();
+      if(!by){ byEl.focus(); msg.textContent="Add a name first \u2014 whose capture is this?"; return; }
+      if(!text && !pendingPhoto){ textEl.focus(); msg.textContent="Add a line or a photo \u2014 either one is a whole capture."; return; }
+      var key=by.toLowerCase(), idx=-1;
+      day.captures.forEach(function(c,i){ if((c.by||"").toLowerCase()===key) idx=i; });
+      var cap={by:by,text:text,photo:pendingPhoto||null,angle:day.angle||null,ts:Date.now()};
+      var updated=false;
+      if(idx>=0){ cap.ts=day.captures[idx].ts||cap.ts; day.captures[idx]=cap; updated=true; } else { day.captures.push(cap); }
+      var ok=persist();
+      renderStrip();
+      msg.textContent=(updated? by+"'s capture for today was updated \u2014 the strip re-stitched itself." : by+" added to today \u2014 the strip stitched itself.")
+        +(ok?"":" (This browser's storage is full, so it is kept for this visit.)");
+      textEl.value=""; pendingPhoto=null; photoEl.value=""; photoName.textContent="";
+    });
+    renderAngles(); renderStrip();
+  })();
+  </script>
 
   <section>
     <div class="auto-band">
