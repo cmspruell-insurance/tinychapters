@@ -2061,5 +2061,241 @@ window.__dec10tinychapters={key:KEY,collect:collect,search:doSearch,quiz:buildQu
 </script>
 <!-- /DEC10 tinychapters -->
 
+
+<!-- DEC12 tinychapters #5: Photo-to-Sticker Capture (additive only).
+     Pick one of YOUR OWN capture photos (tinychapters.photos.v1, read-only),
+     choose the word the sticker shows (typed by you, or prefilled from
+     today's capture line / the photo's own name), and the photo is shown
+     with a CSS cut-out blob-mask + sticker border on the chapter page
+     (#bvBookCard). HONESTY: no AI object recognition is claimed or used —
+     the cut-out look is a CSS frame YOU choose; the word is yours.
+     Persists only the choice in tinychapters.dec12.sticker.v1. -->
+<style id="dec12-style-tinychapters-sticker">
+.dec12-stk{max-width:640px;margin:22px auto;background:#FFFDF7;border:1.5px solid rgba(127,127,127,.35);border-radius:20px;padding:22px;box-sizing:border-box;font-family:inherit;text-align:left}
+.dec12-stk h3{margin:0 0 4px;font-size:1.25rem}
+.dec12-stk p{margin:0 0 10px;font-size:.98rem;line-height:1.5;opacity:.85}
+.dec12-stk .dec12-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.dec12-stk select,.dec12-stk input[type="text"]{flex:1 1 200px;box-sizing:border-box;font:inherit;padding:11px 14px;border-radius:12px;border:1.5px solid rgba(127,127,127,.45);background:transparent;color:inherit;min-height:48px}
+.dec12-stk .dec12-btn{border:1.5px solid rgba(127,127,127,.5);background:transparent;color:inherit;border-radius:999px;padding:10px 18px;font:inherit;font-weight:800;cursor:pointer;min-height:48px}
+.dec12-stk .dec12-status{min-height:1.3em;font-weight:700;margin-top:10px}
+.dec12-sticker{position:relative;display:inline-block;margin:14px 0 4px;text-align:center}
+.dec12-sticker .dec12-blob{display:block;width:190px;height:190px;object-fit:cover;background:#FDEBD8;border:7px solid #fff;border-radius:58% 42% 55% 45%/48% 56% 44% 52%;box-shadow:0 6px 18px rgba(0,0,0,.28),0 0 0 2px rgba(127,127,127,.25);transform:rotate(-3deg)}
+.dec12-sticker .dec12-word{display:inline-block;margin-top:10px;background:#E4573D;color:#fff;font-weight:900;font-size:1.05rem;padding:6px 18px;border-radius:999px;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.25);transform:rotate(-2deg)}
+.dec12-sticker .dec12-cap{display:block;margin-top:8px;font-size:.88rem;opacity:.7;max-width:260px}
+.dec12-onpage{margin-top:16px;border-top:2px dashed rgba(127,127,127,.35);padding-top:12px;text-align:center}
+.dec12-onpage .dec12-blob{width:150px;height:150px}
+</style>
+<script id="dec12-script-tinychapters-sticker">
+(function(){
+"use strict";
+var KEY="tinychapters.dec12.sticker.v1";
+var PHOTOS="tinychapters.photos.v1", CIRCLE="tinychapters.circle.v1", ENTRIES="tinychapters.entries.v1";
+function jget(k,d){try{var v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v;}catch(e){return d;}}
+function save(v){try{localStorage.setItem(KEY,JSON.stringify(v));}catch(e){}}
+function load(){var v=jget(KEY,null);return (v&&typeof v==="object")?v:null;}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function photos(){var a=jget(PHOTOS,[]);return Array.isArray(a)?a.filter(function(p){return p&&p.dataUrl;}):[];}
+function todaysCaptureText(){
+ var c=jget(CIRCLE,{}), day=c&&c[todayStr()];
+ if(day&&day.captures&&day.captures.length){var last=day.captures[day.captures.length-1];if(last&&last.text)return String(last.text);}
+ var a=jget(ENTRIES,[]);
+ if(Array.isArray(a)&&a.length){var e=a[a.length-1];if(typeof e==="string")return e;if(e&&(e.text||e.line))return String(e.text||e.line);}
+ return "";
+}
+function defaultWord(photo){
+ var cap=todaysCaptureText();
+ if(cap){var w=cap.replace(/[^A-Za-z' -]/g," ").split(/\s+/).filter(function(x){return x.length>=3;});if(w.length)return w[0];}
+ if(photo&&photo.name){var n=String(photo.name).replace(/\.[A-Za-z0-9]+$/,"").replace(/[-_]+/g," ").trim();if(n)return n.split(/\s+/)[0];}
+ return "Today";
+}
+function stickerHTML(st,cls){
+ if(!st)return "";
+ return '<div class="dec12-sticker '+(cls||"")+'"><img class="dec12-blob" alt="Your capture photo shown as a sticker" src="'+esc(st.dataUrl)+'">'
+  +'<span class="dec12-word">'+esc(st.word||"Today")+'</span>'
+  +(st.caption?'<span class="dec12-cap">'+esc(st.caption)+'</span>':"")+'</div>';
+}
+function renderOnPage(){
+ var st=load(), card=document.getElementById("bvBookCard"); if(!card)return false;
+ var old=document.getElementById("dec12StickerOnPage"); if(old)old.remove();
+ if(!st||!st.dataUrl)return false;
+ var d=document.createElement("div"); d.className="dec12-onpage"; d.id="dec12StickerOnPage";
+ d.innerHTML='<p style="margin:0;font-weight:800">Today\u2019s sticker, on this chapter page</p>'+stickerHTML(st,"dec12-inpage");
+ card.appendChild(d); return true;
+}
+var list=photos();
+var host=document.getElementById("tcPhotos")||document.getElementById("tcPhotoTray");
+var panel=document.createElement("section");
+panel.className="dec12-stk"; panel.id="dec12Sticker"; panel.setAttribute("data-dec12","tinychapters-sticker");
+panel.setAttribute("aria-label","Photo-to-sticker capture");
+var saved=load();
+var opts=list.map(function(p,i){return '<option value="'+i+'"'+(saved&&saved.photoKey===p.key?" selected":"")+'>'+esc(p.name||("Photo "+(i+1)))+'</option>';}).join("");
+panel.innerHTML='<h3>\u2728 Photo-to-Sticker Capture</h3>'
+ +'<p>Turn today\u2019s capture photo into a sticker on the chapter page. <b>You</b> pick the photo and <b>you</b> pick the word it shows \u2014 the cut-out look is a playful frame on your own photo. No AI picks an object out of the picture; nothing is recognised or uploaded.</p>'
+ +(list.length
+   ? '<div class="dec12-row"><select id="dec12StkPhoto" aria-label="Choose which capture photo becomes the sticker">'+opts+'</select></div>'
+    +'<div class="dec12-row"><input type="text" id="dec12StkWord" maxlength="24" placeholder="Word on the sticker" aria-label="Word the sticker shows" value="'+esc(saved?saved.word||"":"")+'"><button type="button" class="dec12-btn" id="dec12StkGo">Make my sticker</button></div>'
+    +'<div id="dec12StkPreview" aria-live="polite"></div><p class="dec12-status" id="dec12StkStatus" role="status"></p>'
+   : '<p>No capture photos on this device yet \u2014 add photos in the photo tray above, then come back and one of them can become today\u2019s sticker.</p><div id="dec12StkPreview" aria-live="polite"></div>');
+if(host&&host.parentNode)host.parentNode.insertBefore(panel,host.nextSibling);
+else document.body.appendChild(panel);
+function currentPhoto(){var sel=document.getElementById("dec12StkPhoto");if(!sel)return list[0]||null;return list[parseInt(sel.value,10)||0]||null;}
+function showPreview(st){var pv=document.getElementById("dec12StkPreview");if(pv)pv.innerHTML=st?stickerHTML(st,""):"";}
+if(list.length){
+ var wordInp=document.getElementById("dec12StkWord");
+ if(wordInp&&!wordInp.value)wordInp.value=defaultWord(currentPhoto());
+ var selEl=document.getElementById("dec12StkPhoto");
+ if(selEl)selEl.addEventListener("change",function(){if(wordInp)wordInp.value=defaultWord(currentPhoto());});
+ if(saved&&saved.dataUrl)showPreview(saved);
+ document.getElementById("dec12StkGo").addEventListener("click",function(){
+   var p=currentPhoto(), st=document.getElementById("dec12StkStatus");
+   if(!p){if(st)st.textContent="Add a capture photo first, then make its sticker.";return;}
+   var word=((wordInp&&wordInp.value)||"").trim()||defaultWord(p);
+   var rec={photoKey:p.key||"",name:p.name||"photo",dataUrl:p.dataUrl,word:word,caption:todaysCaptureText(),at:new Date().toISOString()};
+   save(rec); showPreview(rec); renderOnPage();
+   if(st)st.textContent="Sticker saved \u2014 it\u2019s on the chapter page above and will stay there on this device.";
+ });
+}
+renderOnPage();
+window.__dec12tinychaptersSticker={key:KEY,load:load,photos:photos,defaultWord:defaultWord,renderOnPage:renderOnPage,marker:"dec12-sticker-capture"};
+})();
+</script>
+<!-- /DEC12 tinychapters sticker -->
+
+<!-- DEC12 tinychapters #6: Raise-a-Story Week (additive only, habit).
+     One story sprout for the current week (Mon-Sun). Each day you may Add
+     (a real capture that day), Rest (a quiet day still waters it — tap
+     Rest), or Share the growing story. Growth derives ONLY from the
+     week's real dated captures (tinychapters.circle.v1 + the moods
+     sidecar dates for saved lines) plus explicit Rest taps, persisted
+     week-scoped in tinychapters.dec12.sprout.v1.
+     HONESTY: no day can ever harm it — there is no withering, no loss
+     state and no streak-loss language anywhere in this module.
+     On the weekend the sprout blooms: the week's captures are surfaced
+     as a finished chapter page in the book's own card style. -->
+<style id="dec12-style-tinychapters-sprout">
+.dec12-sprout{max-width:640px;margin:22px auto;background:#FFFDF7;border:1.5px solid rgba(127,127,127,.35);border-radius:20px;padding:22px;box-sizing:border-box;font-family:inherit;text-align:left}
+.dec12-sprout h3{margin:0 0 4px;font-size:1.25rem}
+.dec12-sprout p{margin:0 0 10px;font-size:.98rem;line-height:1.5;opacity:.85}
+.dec12-sprout .dec12-stage{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.dec12-sprout .dec12-plant{flex:none;width:110px;text-align:center}
+.dec12-sprout .dec12-days{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.dec12-sprout .dec12-day{border:1.5px solid rgba(127,127,127,.4);border-radius:12px;padding:7px 10px;font-size:.85rem;font-weight:700;text-align:center;min-width:64px}
+.dec12-sprout .dec12-day small{display:block;font-weight:400;opacity:.75}
+.dec12-sprout .dec12-day.cap{background:rgba(228,87,61,.13);border-color:#E4573D}
+.dec12-sprout .dec12-day.rest{background:rgba(23,128,127,.13);border-color:#17807F}
+.dec12-sprout .dec12-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.dec12-sprout .dec12-btn{border:1.5px solid rgba(127,127,127,.5);background:transparent;color:inherit;border-radius:999px;padding:10px 18px;font:inherit;font-weight:800;cursor:pointer;min-height:48px}
+.dec12-sprout .dec12-status{min-height:1.3em;font-weight:700;margin-top:10px}
+.dec12-bloom{margin-top:16px;background:#1E2A4A;color:#FFF8EC;border-radius:16px;padding:20px}
+.dec12-bloom h4{margin:0 0 6px;color:#E9C46A;font-size:1.15rem}
+.dec12-bloom .dec12-page-line{border-top:1px dashed rgba(255,248,236,.4);padding:9px 2px;font-size:.98rem;line-height:1.5}
+.dec12-bloom .dec12-page-when{font-size:.78rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#E9C46A}
+</style>
+<script id="dec12-script-tinychapters-sprout">
+(function(){
+"use strict";
+var KEY="tinychapters.dec12.sprout.v1";
+var CIRCLE="tinychapters.circle.v1", MOODS="tinychapters.moods.v1", ENTRIES="tinychapters.entries.v1";
+function jget(k,d){try{var v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v;}catch(e){return d;}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function dstr(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function mondayOf(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());var dow=(x.getDay()+6)%7;x.setDate(x.getDate()-dow);return x;}
+function weekKey(d){return dstr(mondayOf(d||new Date()));}
+function weekDates(d){var m=mondayOf(d||new Date()),out=[];for(var i=0;i<7;i++){var x=new Date(m);x.setDate(m.getDate()+i);out.push(dstr(x));}return out;}
+function loadAll(){var v=jget(KEY,null);return (v&&typeof v==="object"&&v.byWeek&&typeof v.byWeek==="object")?v:{byWeek:{}};}
+function saveAll(v){try{localStorage.setItem(KEY,JSON.stringify(v));}catch(e){}}
+function weekState(){var all=loadAll(),wk=weekKey();if(!all.byWeek[wk])all.byWeek[wk]={rests:{},shared:null};return{all:all,wk:wk,st:all.byWeek[wk]};}
+/* The week's REAL captures: dated circle captures + saved lines dated by
+   the moods sidecar. Undated saved lines are never given an invented date. */
+function weekCaptures(){
+ var dates=weekDates(), inWeek={}; dates.forEach(function(ds){inWeek[ds]=1;});
+ var out=[];
+ var c=jget(CIRCLE,{});
+ if(c&&typeof c==="object")Object.keys(c).forEach(function(ds){if(!inWeek[ds])return;var day=c[ds];((day&&day.captures)||[]).forEach(function(cap){if(cap&&cap.text)out.push({date:ds,text:String(cap.text),by:cap.by||""});});});
+ var moods=jget(MOODS,{}), entries=jget(ENTRIES,[]);
+ if(moods&&typeof moods==="object"&&Array.isArray(entries))Object.keys(moods).forEach(function(k){var rec=moods[k];var idx=parseInt(k,10);if(!rec||!rec.date||!inWeek[rec.date])return;var e=entries[idx];var t=(typeof e==="string")?e:(e&&(e.text||e.line));if(t)out.push({date:rec.date,text:String(t),by:""});});
+ out.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});
+ return out;
+}
+var STAGES=[
+ {min:0,emoji:"\uD83C\uDF31",name:"Seedling",note:"Your story sprout is planted for this week. Every capture, rest day and share helps it grow \u2014 it only ever grows."},
+ {min:1,emoji:"\uD83C\uDF3F",name:"First leaves",note:"It\u2019s sprouting \u2014 this week\u2019s moments are feeding it."},
+ {min:3,emoji:"\uD83E\uDEB4",name:"Standing tall",note:"A sturdy little stem now, held up by the week\u2019s captures and quiet days alike."},
+ {min:5,emoji:"\uD83C\uDF3A",name:"Budding",note:"Almost there \u2014 a bud is forming, ready for the weekend."},
+ {min:7,emoji:"\uD83C\uDF38",name:"In bloom",note:"It bloomed! The week\u2019s captures make a finished chapter page below."}
+];
+function status(){
+ var ws=weekState(), caps=weekCaptures(), capDays={};
+ caps.forEach(function(c){capDays[c.date]=1;});
+ var restDays=Object.keys(ws.st.rests||{}).filter(function(ds){return weekDates().indexOf(ds)>-1;});
+ var growth=Object.keys(capDays).length+restDays.length+(ws.st.shared?1:0);
+ var stage=STAGES[0]; STAGES.forEach(function(s){if(growth>=s.min)stage=s;});
+ var d=new Date(), dow=d.getDay(), weekend=(dow===0||dow===6);
+ return {week:ws.wk,captures:caps,capDays:capDays,restDays:restDays,shared:ws.st.shared||null,growth:growth,stage:stage,weekend:weekend,today:dstr(d)};
+}
+var host=document.getElementById("tc-weekly")||document.getElementById("tcSaved");
+var panel=document.createElement("section");
+panel.className="dec12-sprout"; panel.id="dec12Sprout"; panel.setAttribute("data-dec12","tinychapters-sprout");
+panel.setAttribute("aria-label","Raise-a-story week");
+if(host&&host.parentNode)host.parentNode.insertBefore(panel,host.nextSibling);
+else document.body.appendChild(panel);
+var DAYN=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+function render(){
+ var s=status();
+ var plantH=34+s.growth*9;
+ var days=weekDates().map(function(ds,i){
+   var kind=s.capDays[ds]?"cap":(s.restDays.indexOf(ds)>-1?"rest":"");
+   var lab=s.capDays[ds]?"capture":(kind==="rest"?"rested":"open");
+   return '<span class="dec12-day '+kind+'">'+DAYN[i]+'<small>'+esc(ds.slice(5))+' \u00B7 '+lab+'</small></span>';
+ }).join("");
+ var bloom="";
+ if(s.weekend){
+   bloom='<div class="dec12-bloom" id="dec12Bloom"><h4>\uD83C\uDF38 This week\u2019s chapter page</h4>'
+    +(s.captures.length
+      ? s.captures.map(function(c){return '<div class="dec12-page-line"><span class="dec12-page-when">'+esc(c.date)+(c.by?" \u00B7 "+esc(c.by):"")+'</span><br>\u201C'+esc(c.text)+'\u201D</div>';}).join("")
+        +'<p style="margin:10px 0 0;opacity:.85">That\u2019s the week, bloomed into a page \u2014 every line above is a real capture from this week.</p>'
+      : '<p style="margin:0">A quiet week still blooms: no captures were saved this week, and that is a page too \u2014 the sprout rested, and it will be here next week whenever you are.</p>')
+    +'</div>';
+ }
+ panel.innerHTML='<h3>\uD83C\uDF31 Raise-a-Story Week</h3>'
+  +'<p>One sprout, one story, one week. Add a capture, take a Rest day (a quiet day still waters it), or Share the story \u2014 every kind of day helps it grow. It only ever grows: quiet days are part of the story, never a setback.</p>'
+  +'<div class="dec12-stage"><div class="dec12-plant"><svg viewBox="0 0 100 110" width="96" height="106" role="img" aria-label="Story sprout, stage: '+esc(s.stage.name)+'"><path d="M12 104 C30 102 70 106 88 103" stroke="#7A5F52" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M50 102 C49 '+(102-plantH*0.4)+' 51 '+(102-plantH*0.7)+' 50 '+(102-plantH)+'" stroke="#2E7D32" stroke-width="3.5" fill="none" stroke-linecap="round"/>'+(s.growth>=1?'<circle cx="38" cy="'+(100-plantH*0.75)+'" r="7" fill="#17807F" opacity=".85"/><circle cx="62" cy="'+(102-plantH*0.9)+'" r="8" fill="#2E7D32" opacity=".85"/>':"")+(s.growth>=5?'<circle cx="50" cy="'+(100-plantH)+'" r="9" fill="#E4573D"/>':"")+'<ellipse cx="50" cy="104" rx="15" ry="3.5" fill="#FBEED3"/></svg><div style="font-size:1.6rem">'+s.stage.emoji+'</div><b>'+esc(s.stage.name)+'</b></div>'
+  +'<div style="flex:1;min-width:220px"><p style="opacity:1"><b>Week of '+esc(s.week)+'</b> \u00B7 growth so far: <b>'+s.growth+'</b> (capture days, rest days'+(s.shared?", plus a share":"")+')</p><p>'+esc(s.stage.note)+'</p>'
+  +'<div class="dec12-days">'+days+'</div>'
+  +'<div class="dec12-row"><button type="button" class="dec12-btn" id="dec12Add">\u2795 Add today\u2019s capture</button><button type="button" class="dec12-btn" id="dec12Rest">\uD83C\uDF3F Rest today</button><button type="button" class="dec12-btn" id="dec12Share">\uD83D\uDC8C Share this week</button></div>'
+  +'<p class="dec12-status" id="dec12SproutStatus" role="status"></p></div></div>'
+  +(s.weekend?bloom:'<p style="margin-top:12px">On the weekend the sprout blooms and this week\u2019s captures become a finished chapter page, right here.</p>');
+ var st=document.getElementById("dec12SproutStatus");
+ document.getElementById("dec12Add").addEventListener("click",function(){
+   var now=status();
+   if(now.capDays[now.today]){if(st)st.textContent="Today\u2019s capture is already watering the sprout \u2014 lovely. Add another line above any time.";return;}
+   var inp=document.getElementById("tcLine");
+   if(inp){try{inp.scrollIntoView({block:"center",behavior:"smooth"});inp.focus();}catch(e){}}
+   if(st)st.textContent="Write today\u2019s line in the capture box above and save it \u2014 that\u2019s today\u2019s Add.";
+ });
+ document.getElementById("dec12Rest").addEventListener("click",function(){
+   var ws=weekState(), t=dstr(new Date());
+   ws.st.rests=ws.st.rests||{}; ws.st.rests[t]=true; saveAll(ws.all);
+   render(); var s2=document.getElementById("dec12SproutStatus");
+   if(s2)s2.textContent="Rest day noted \u2014 a quiet day still waters the sprout. It\u2019s growing either way.";
+ });
+ document.getElementById("dec12Share").addEventListener("click",function(){
+   var now=status();
+   var text="Our Tiny Chapters story this week ("+now.captures.length+" capture"+(now.captures.length===1?"":"s")+"): "+now.captures.map(function(c){return "\u201C"+c.text+"\u201D";}).join(" ");
+   if(!now.captures.length)text="Our Tiny Chapters sprout is growing quietly this week \u2014 rest days water it too.";
+   function done(msg){var ws=weekState();ws.st.shared=dstr(new Date());saveAll(ws.all);render();var s3=document.getElementById("dec12SproutStatus");if(s3)s3.textContent=msg;}
+   if(navigator.share){navigator.share({title:"Tiny Chapters \u2014 this week",text:text}).then(function(){done("Shared \u2014 sharing the story helps the sprout grow too.");},function(){done("Share closed \u2014 the sprout keeps growing either way.");});}
+   else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){done("Copied \u2014 paste it anywhere to share this week\u2019s story.");},function(){done("Copy didn\u2019t work here \u2014 the week\u2019s story is on this page to share however you like.");});}
+   else done("Sharing isn\u2019t available in this browser \u2014 the week\u2019s story is right here on the page.");
+ });
+ return s;
+}
+render();
+window.__dec12tinychaptersSprout={key:KEY,weekKey:weekKey,weekCaptures:weekCaptures,status:status,render:render,marker:"dec12-raise-a-story"};
+})();
+</script>
+<!-- /DEC12 tinychapters sprout -->
+
 </body>
 </html>
